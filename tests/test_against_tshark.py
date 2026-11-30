@@ -35,7 +35,8 @@ def tshark_fields(capture: str, fields: list[str]) -> list[list[str]]:
     command = [TSHARK, "-r", str(FIXTURES / capture), "-T", "fields"]
     for field in fields:
         command += ["-e", field]
-    result = subprocess.run(command, capture_output=True, text=True, check=True)
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert result.returncode == 0, f"tshark could not read {capture}: {result.stderr.strip()}"
     rows = []
     for line in result.stdout.split("\n")[:-1]:
         row = line.split("\t")
